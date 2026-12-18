@@ -29,8 +29,8 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 /** Compiles Kotlin, for the block `kotlin {}` and for the roots whose projects always hold Kotlin code. */
 internal fun Project.configureKotlin() {
 	// A library has applied the conventions in its root's reaction already.
-	if (!pluginManager.hasPlugin("junitbuild.java-library-conventions")) {
-		pluginManager.apply("junitbuild.java-library-conventions")
+	if (extensions.findByName("javaLibrary") == null) {
+		applyJavaConventions()
 		addLicenseFiles()
 	}
 	pluginManager.apply("org.jetbrains.kotlin.jvm")

@@ -26,7 +26,6 @@ root JunitBom with Published {
 }
 
 /// A JUnit library that is published to Maven Central.
-/// It is built by `junitbuild.java-library-conventions`.
 root JunitLibrary with JvmProject & Published {
   junitLibrary {
     /// The project description, used as the name of the published POM.

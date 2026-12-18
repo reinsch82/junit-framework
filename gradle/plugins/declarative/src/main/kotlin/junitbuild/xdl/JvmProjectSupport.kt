@@ -95,7 +95,7 @@ private fun Project.configureDependencies(deps: Dependencies) {
 
 internal fun Project.configureLibrary(data: JunitLibrary) {
 	val shadow = data.shadow().orNull
-	pluginManager.apply("junitbuild.java-library-conventions")
+	applyJavaConventions()
 	if (isMavenized) {
 		configurePublishedLibrary(data, if (shadow != null) "shadowJar" else "jar")
 	}
