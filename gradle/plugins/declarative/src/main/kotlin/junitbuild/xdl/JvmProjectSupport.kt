@@ -33,6 +33,7 @@ import org.gradle.kotlin.dsl.named
 import org.gradle.kotlin.dsl.newInstance
 import org.gradle.kotlin.dsl.register
 import org.gradle.kotlin.dsl.the
+import org.gradle.kotlin.dsl.withType
 
 // Configures a project from the values of `JvmProject` and of the roots that carry it.
 //
@@ -96,8 +97,9 @@ internal fun Project.configureLibrary(data: JunitLibrary) {
 	val shadow = data.shadow().orNull
 	pluginManager.apply("junitbuild.java-library-conventions")
 	if (isMavenized) {
-		configureOsgi(data.osgi().get(), if (shadow != null) "shadowJar" else "jar")
+		configurePublishedLibrary(data, if (shadow != null) "shadowJar" else "jar")
 	}
+	addLicenseFiles()
 	shadow?.let { applyShadowConventions() }
 	configureJvmProject(data)
 	description = data.description().get()
@@ -116,6 +118,27 @@ internal fun Project.configureLibrary(data: JunitLibrary) {
 	}
 	data.codeCoverageExcludes().orNull?.let { excludes ->
 		tasks.named<Jar>("codeCoverageClassesJar") { exclude(excludes) }
+	}
+}
+
+/**
+ * Adds the license and the notice of JUnit to `META-INF` of every jar. The jars of a published
+ * library list them last, after `package-list` in the Javadoc jar.
+ */
+internal fun Project.addLicenseFiles() {
+	val rootDir = rootDir
+	tasks.withType<Jar>().configureEach {
+		from(rootDir) {
+			include("LICENSE.md")
+			into("META-INF")
+		}
+		from(rootDir) {
+			include("NOTICE.md")
+			rename {
+				"LICENSE-notice.md"
+			}
+			into("META-INF")
+		}
 	}
 }
 

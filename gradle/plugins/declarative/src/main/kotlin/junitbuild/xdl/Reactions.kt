@@ -33,6 +33,8 @@ class JunitBuildReaction : Reaction<JunitBuild, Project> {
 
 class JunitBomReaction : Reaction<JunitBom, Project> {
 	override fun on(data: JunitBom, context: Project, scope: ReactionScope) {
+		context.pluginManager.apply("java-platform")
+		context.configurePublishing(data.pom().orNull ?: error("The BOM has no POM metadata. The plugin's defaults set it."))
 		context.pluginManager.apply("junitbuild.bom")
 		context.description = data.description().get()
 		val pomDescription = data.pomDescription().get()

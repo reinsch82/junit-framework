@@ -16,7 +16,7 @@ root JunitBuild {
 }
 
 /// The JUnit Bill of Materials. It constrains every published JUnit module to this version.
-root JunitBom {
+root JunitBom with Published {
   junitBom {
     /// The project description, used as the name of the published POM.
     description: String
@@ -27,7 +27,7 @@ root JunitBom {
 
 /// A JUnit library that is published to Maven Central.
 /// It is built by `junitbuild.java-library-conventions`.
-root JunitLibrary with JvmProject {
+root JunitLibrary with JvmProject & Published {
   junitLibrary {
     /// The project description, used as the name of the published POM.
     description: String
@@ -70,6 +70,42 @@ root JunitDocumentation with JvmProject {
 }
 
 // --- Shared by the roots of Java projects ------------------------------------------------------
+
+/// A project that is published to Maven Central, with the POM metadata of the build.
+trait Published {
+  /// The metadata that the POM of every published project shares. The plugin sets it.
+  pom: Pom?
+}
+
+/// The metadata of a POM.
+record Pom {
+  /// The URL of the project's website.
+  url: String
+  /// Where the sources are.
+  scm: Scm
+  /// The people who develop the project.
+  developers: [Developer]
+}
+
+/// The source control of a project.
+record Scm {
+  /// The read-only connection, such as `"scm:git:git://github.com/org/repo.git"`.
+  connection: String
+  /// The connection for developers.
+  developerConnection: String
+  /// The URL of the repository in a browser.
+  url: String
+}
+
+/// A developer of a project.
+record Developer {
+  /// The id of the developer, such as a GitHub user name.
+  id: String
+  /// The full name of the developer.
+  name: String
+  /// The email address of the developer.
+  email: String
+}
 
 /// What every Java project of the JUnit build can configure.
 trait JvmProject {

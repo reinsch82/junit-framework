@@ -8,8 +8,7 @@ plugins {
 	id("junitbuild.build-parameters")
 }
 
-// Reads the version catalog, which the accessor generation of precompiled scripts lacks.
-apply(plugin = "junitbuild.publishing-conventions")
+// The reaction of `junitBom` has set up publishing.
 
 dependencies {
 	constraints {

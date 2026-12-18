@@ -1,6 +1,4 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
-import junitbuild.extensions.isMavenized
-import junitbuild.extensions.isSnapshot
 import junitbuild.metadata.buildMetadata
 
 plugins {
@@ -19,56 +17,6 @@ val extension = extensions.create<JavaLibraryExtension>("javaLibrary")
 
 java {
 	modularity.inferModulePath = true
-}
-
-if (project.isMavenized) {
-
-	apply(plugin = "junitbuild.javadoc-conventions")
-	apply(plugin = "junitbuild.publishing-conventions")
-	apply(plugin = "junitbuild.backward-compatibility")
-
-	java {
-		withSourcesJar()
-	}
-
-	tasks.named<Jar>("sourcesJar").configure {
-		duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-	}
-
-	pluginManager.withPlugin("java-test-fixtures") {
-		val javaComponent = components["java"] as AdhocComponentWithVariants
-		javaComponent.withVariantsFromConfiguration(configurations["testFixturesApiElements"]) { skip() }
-		javaComponent.withVariantsFromConfiguration(configurations["testFixturesRuntimeElements"]) { skip() }
-	}
-
-	configure<PublishingExtension> {
-		publications {
-			named<MavenPublication>("maven") {
-				from(components["java"])
-				if (!buildParameters.jitpack.version.isPresent) {
-					versionMapping {
-						allVariants {
-							fromResolutionResult()
-						}
-					}
-				}
-				pom {
-					description = provider { "Module \"${project.name}\" of JUnit" }
-				}
-			}
-		}
-	}
-
-	if (!project.version.isSnapshot()) {
-		configurations {
-			compileClasspath {
-				resolutionStrategy.failOnChangingVersions()
-			}
-			runtimeClasspath {
-				resolutionStrategy.failOnChangingVersions()
-			}
-		}
-	}
 }
 
 tasks.withType<AbstractArchiveTask>().configureEach {
@@ -94,20 +42,6 @@ normalization {
 			ignoreAttribute("Build-Revision")
 			ignoreAttribute("Created-By")
 		}
-	}
-}
-
-tasks.withType<Jar>().configureEach {
-	from(rootDir) {
-		include("LICENSE.md")
-		into("META-INF")
-	}
-	from(rootDir) {
-		include("NOTICE.md")
-		rename {
-			"LICENSE-notice.md"
-		}
-		into("META-INF")
 	}
 }
 

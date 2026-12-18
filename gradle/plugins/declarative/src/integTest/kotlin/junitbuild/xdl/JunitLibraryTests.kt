@@ -201,4 +201,25 @@ class JunitLibraryTests : AbstractDeclarativeTest() {
 		assertThat(shaded.tasks).contains("shadowJar")
 		assertThat(shaded.bnd("shadowJar")).contains("org.junit.platform.launcher='junit-platform-launcher'")
 	}
+
+	@Test
+	fun `a published library has the POM metadata of the build`() {
+		mavenized += ":lib"
+		writeBuild(":lib" to """
+			junitLibrary {
+			  description "Lib"
+			}
+			""")
+
+		succeeds(":lib:generatePomFileForMavenPublication")
+
+		val pom = file("lib/build/publications/maven/pom-default.xml").readText()
+		assertThat(pom)
+			.contains("<name>Lib</name>")
+			.contains("<description>Module \"lib\" of JUnit</description>")
+			.contains("<url>https://junit.org/</url>")
+			.contains("<url>https://github.com/junit-team/junit-framework</url>")
+			.contains("<name>Eclipse Public License v2.0</name>")
+			.contains("<id>marcphilipp</id>", "<id>mpkorstanje</id>")
+	}
 }

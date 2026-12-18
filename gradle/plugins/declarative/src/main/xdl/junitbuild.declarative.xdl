@@ -22,6 +22,27 @@ plugin {
     :junitbuild.xdl.ToolingSupportTestsReaction,
   ]
   defaults [
+    // The POM metadata of every published project.
+    junitbuild.xdl.Published {
+      pom {
+        url "https://junit.org/"
+        scm {
+          connection "scm:git:git://github.com/junit-team/junit-framework.git"
+          developerConnection "scm:git:git://github.com/junit-team/junit-framework.git"
+          url "https://github.com/junit-team/junit-framework"
+        }
+        developers [
+          { id "bechte", name "Stefan Bechtold", email "stefan.bechtold@me.com" },
+          { id "jlink", name "Johannes Link", email "business@johanneslink.net" },
+          { id "marcphilipp", name "Marc Philipp", email "mail@marcphilipp.de" },
+          { id "mmerdes", name "Matthias Merdes", email "matthias.merdes@heidelpay.com" },
+          { id "sbrannen", name "Sam Brannen", email "sam@sambrannen.com" },
+          { id "sormuras", name "Christian Stein", email "sormuras@gmail.com" },
+          { id "juliette-derancourt", name "Juliette de Rancourt", email "derancourt.juliette@gmail.com" },
+          { id "mpkorstanje", name "M.P. Korstanje", email "mpkorstanje@junit.org" },
+        ]
+      }
+    },
     // Every library aligns the versions of its JUnit dependencies with the BOM, and its consumers
     // compile against the API Guardian and JSpecify annotations it uses.
     junitbuild.xdl.JunitLibrary {
