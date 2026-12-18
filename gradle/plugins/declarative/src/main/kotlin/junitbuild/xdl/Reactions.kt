@@ -173,7 +173,7 @@ class PlatformTestsReaction : Reaction<PlatformTests, Project> {
 
 class ToolingSupportTestsReaction : Reaction<ToolingSupportTests, Project> {
 	override fun on(data: ToolingSupportTests, context: Project, scope: ReactionScope) {
-		context.pluginManager.apply("junitbuild.tooling-support-tests")
+		context.configureToolingSupportTests()
 		context.addDependencies("thirdPartyJars", data.thirdPartyJars())
 		context.addConstraints("thirdPartyJars", data.thirdPartyJarsConstraints())
 		context.addDependencies("antJars", data.antJars())
