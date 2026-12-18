@@ -1,6 +1,7 @@
 package junitbuild.xdl
 
 import JavaLibraryExtension
+import com.github.jengelman.gradle.plugins.shadow.ShadowExtension
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import junitbuild.compatibility.BackwardCompatibilityChecksExtension
 import junitbuild.eclipse.EclipseConventionsExtension
@@ -14,7 +15,10 @@ import net.ltgt.gradle.nullaway.nullaway
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.artifacts.ProjectDependency as GradleProjectDependency
+import org.gradle.api.file.DuplicatesStrategy as GradleDuplicatesStrategy
 import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.api.plugins.quality.Checkstyle
+import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.Sync
 import org.gradle.api.tasks.bundling.Jar
 import org.gradle.api.tasks.compile.JavaCompile
@@ -94,7 +98,8 @@ internal fun Project.configureLibrary(data: JunitLibrary) {
 	if (isMavenized) {
 		configureOsgi(data.osgi().get(), if (shadow != null) "shadowJar" else "jar")
 	}
-	configureJvmProject(data, *listOfNotNull(shadow?.let { "junitbuild.shadow-conventions" }).toTypedArray())
+	shadow?.let { applyShadowConventions() }
+	configureJvmProject(data)
 	description = data.description().get()
 
 	if (!data.backwardCompatibilityChecks().get()) {
@@ -111,6 +116,70 @@ internal fun Project.configureLibrary(data: JunitLibrary) {
 	}
 	data.codeCoverageExcludes().orNull?.let { excludes ->
 		tasks.named<Jar>("codeCoverageClassesJar") { exclude(excludes) }
+	}
+}
+
+/**
+ * Makes the shadow jar the published jar of a library. Its dependencies in `shadowed` go into the
+ * jar, and the jar keeps the module descriptor of the library.
+ */
+private fun Project.applyShadowConventions() {
+	pluginManager.apply("com.gradleup.shadow")
+
+	val shadowed = configurations.dependencyScope("shadowed")
+	val shadowedClasspath = configurations.resolvable("shadowedClasspath") {
+		extendsFrom(shadowed.get())
+	}
+	val shadowJar = tasks.named<ShadowJar>("shadowJar")
+
+	listOf("apiElements", "runtimeElements").forEach {
+		configurations.named(it) {
+			outgoing {
+				artifacts.clear()
+				artifact(shadowJar) {
+					classifier = ""
+				}
+			}
+		}
+	}
+	configurations.named("compileClasspath") {
+		extendsFrom(shadowed.get())
+	}
+
+	the<ShadowExtension>().addShadowVariantIntoJavaComponent.set(false)
+
+	tasks.named<JavadocTask>("javadoc") {
+		classpath += shadowedClasspath.get()
+	}
+	tasks.named<Checkstyle>("checkstyleMain") {
+		classpath += shadowedClasspath.get()
+	}
+	val mainClassesDirs = the<SourceSetContainer>().named("main").map { it.output.classesDirs }
+	shadowJar.configure {
+		configurations.set(listOf(shadowedClasspath.get()))
+		exclude("META-INF/maven/**")
+
+		excludes.remove("module-info.class")
+		from(mainClassesDirs) {
+			include("module-info.class")
+		}
+
+		duplicatesStrategy = GradleDuplicatesStrategy.FAIL
+		filesMatching("module-info.class") {
+			duplicatesStrategy = GradleDuplicatesStrategy.EXCLUDE
+		}
+
+		archiveClassifier.set("")
+		addMultiReleaseAttribute.set(false)
+		failOnDuplicateEntries.set(true)
+	}
+	tasks.named<Jar>("jar") {
+		dependsOn(shadowJar)
+		enabled = false
+	}
+	tasks.named<Jar>("codeCoverageClassesJar") {
+		from(shadowJar.map { zipTree(it.archiveFile) })
+		exclude("**/shadow/**")
 	}
 }
 

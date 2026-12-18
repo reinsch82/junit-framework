@@ -8,8 +8,7 @@ plugins {
 	id("com.gradleup.shadow")
 }
 
-// Reads the version catalog, which the accessor generation of precompiled scripts lacks.
-apply(plugin = "junitbuild.shadow-conventions")
+// The `shadow {}` block of the project has set up the shadow jar.
 val shadowedClasspath = configurations.named("shadowedClasspath")
 
 tasks {

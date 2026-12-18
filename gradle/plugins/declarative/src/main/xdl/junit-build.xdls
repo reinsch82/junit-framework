@@ -37,7 +37,7 @@ root JunitLibrary with JvmProject {
     javadoc: Javadoc?
     /// OSGi metadata of the published jar.
     osgi: Osgi?
-    /// Shades libraries into the published jar, with `junitbuild.shadow-conventions`.
+    /// Shades the libraries of the `shadowed` configuration into the published jar.
     shadow: Shadow?
     /// Classes left out of the jar that code coverage reads, as patterns such as
     /// `"org/example/Foo.class"`.
