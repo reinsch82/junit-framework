@@ -38,17 +38,16 @@ junitLibrary {
   // JUnit 4 is an automatic module; not all annotations need to be processed.
   compilerArgs ["-Xlint:-requires-automatic,-processing"]
   osgi {
-    // Import the JUnit 4 packages with a version.
-    importPackage [
-      "${importAPIGuardian}",
-      "${importJSpecify}",
-      "${importCommonsLogging}",
-      "junit.runner;version=\"[${junit4Min},5)\"",
-      "org.junit;version=\"[${junit4Min},5)\"",
-      "org.junit.experimental.categories;version=\"[${junit4Min},5)\"",
-      "org.junit.internal.builders;version=\"[${junit4Min},5)\"",
-      "org.junit.runner.*;version=\"[${junit4Min},5)\"",
-      "org.junit.runners.model;version=\"[${junit4Min},5)\"",
+    importPackage {
+      remove ["kotlin.*;resolution:=\"optional\""]
+    }
+    junit4Packages [
+      "junit.runner",
+      "org.junit",
+      "org.junit.experimental.categories",
+      "org.junit.internal.builders",
+      "org.junit.runner.*",
+      "org.junit.runners.model",
     ]
     providesEngine "junit-vintage"
     requiresLauncher true

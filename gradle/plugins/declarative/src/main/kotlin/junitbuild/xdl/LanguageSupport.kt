@@ -81,7 +81,8 @@ internal fun Project.configureJunit4Compatibility(data: Junit4Compatibility) {
 			strictly("4.12")
 		}
 	}
-	pluginManager.withPlugin("junitbuild.osgi-conventions") {
+	// The root's reaction, which runs before this one, adds `osgiVerification` to published libraries.
+	if (configurations.findByName("osgiVerification") != null) {
 		dependencies.add("osgiVerification", dependencyFromLibs("junit4-bundle"))
 	}
 

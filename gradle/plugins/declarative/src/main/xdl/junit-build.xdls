@@ -168,10 +168,13 @@ record Javadoc {
 
 /// OSGi metadata of a library, written by bnd.
 record Osgi {
-  /// Replaces the conventions' `Import-Package` entries. bnd adds `*` at the end.
-  /// The entries can use the bnd macros `${importAPIGuardian}`, `${importJSpecify}`,
-  /// `${importCommonsLogging}` and `${junit4Min}`.
+  /// The entries of the `Import-Package` header, before `*`. By default, API Guardian, JSpecify
+  /// and Kotlin are optional, and the logging of JUnit Platform Commons is internal. Write
+  /// `importPackage { remove [...], append [...] }` to change the default.
   importPackage: [String]?
+  /// The packages of JUnit 4 that the bundle imports, such as `"org.junit.rules"`. Each gets the
+  /// version range from `junit4Min` of the version catalog to 5. They follow `importPackage`.
+  junit4Packages: [String]?
   /// The id of the test engine that the bundle provides, such as `"junit-jupiter"`.
   providesEngine: String?
   /// Whether the bundle provides the launcher.

@@ -141,25 +141,46 @@ class JunitLibraryTests : AbstractDeclarativeTest() {
 			junitLibrary {
 			  description "Engine"
 			  osgi {
-			    importPackage ["${'$'}{importAPIGuardian}", "org.example.*;version=\"[${'$'}{junit4Min},5)\""]
+			    importPackage {
+			      remove ["kotlin.*;resolution:=\"optional\""]
+			      append ["org.example.*"]
+			    }
+			    junit4Packages ["org.junit.rules"]
 			    providesEngine "example-engine"
 			    requiresLauncher true
 			  }
 			}
 			""")
 
-		val bnd = model(":engine").bnd()
+		val instructions = model(":engine").bnd()!!.lines()
 
-		assertThat(bnd).isNotNull()
-		val instructions = bnd!!.lines()
-		assertThat(instructions.single { it.startsWith("Import-Package: ") })
-			.doesNotContain("${'$'}{importAPIGuardian}", "${'$'}{junit4Min}")
-			.contains("org.apiguardian", "org.example.*;version=\"[4.12,5)\"")
-			.endsWith(",*")
+		assertThat(instructions.single { it.startsWith("Import-Package: ") }).isEqualTo(
+			"Import-Package: org.apiguardian.*;resolution:=\"optional\",org.jspecify.*;resolution:=\"optional\"," +
+				"org.junit.platform.commons.logging;status=INTERNAL,org.example.*,org.junit.rules;version=\"[4.12,5)\",*"
+		)
 		assertThat(instructions.single { it.startsWith("Provide-Capability: ") })
 			.contains("org.junit.platform.engine;org.junit.platform.engine='example-engine'")
 		assertThat(instructions.single { it.startsWith("Require-Capability: ") })
 			.contains("org.junit.platform.launcher=junit-platform-launcher")
+	}
+
+	@Test
+	fun `a library without an osgi block imports the default packages`() {
+		mavenized += ":lib"
+		writeBuild(":lib" to """
+			junitLibrary {
+			  description "Lib"
+			}
+			""")
+
+		val lib = model(":lib")
+		val instructions = lib.bnd()!!.lines()
+
+		assertThat(instructions).contains(
+			"Import-Package: org.apiguardian.*;resolution:=\"optional\",org.jspecify.*;resolution:=\"optional\"," +
+				"org.junit.platform.commons.logging;status=INTERNAL,kotlin.*;resolution:=\"optional\",*"
+		)
+		assertThat(lib.tasks).contains("verifyOSGi", "osgiProperties")
 	}
 
 	@Test

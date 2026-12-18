@@ -22,11 +22,9 @@ junitLibrary {
   compilerArgs ["-Xlint:-module"]
   patchModule {}
   osgi {
-    importPackage [
-      "${importAPIGuardian}",
-      "${importJSpecify}",
-      "kotlin.*;resolution:=\"optional\"",
-      "kotlinx.*;resolution:=\"optional\"",
-    ]
+    importPackage {
+      remove ["org.junit.platform.commons.logging;status=INTERNAL"]
+      append ["kotlinx.*;resolution:=\"optional\""]
+    }
   }
 }

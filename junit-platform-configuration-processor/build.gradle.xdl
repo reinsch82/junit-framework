@@ -28,10 +28,9 @@ junitLibrary {
     mergeServiceFiles true
   }
   osgi {
-    importPackage [
-      "${importAPIGuardian}",
-      "${importJSpecify}",
-      "javax.annotation;resolution:=optional;version=\"[3.0,4)\"",
-    ]
+    importPackage {
+      remove ["org.junit.platform.commons.logging;status=INTERNAL", "kotlin.*;resolution:=\"optional\""]
+      append ["javax.annotation;resolution:=optional;version=\"[3.0,4)\""]
+    }
   }
 }

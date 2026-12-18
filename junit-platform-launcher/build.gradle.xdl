@@ -21,12 +21,10 @@ junitLibrary {
   // Not all annotations need to be processed.
   compilerArgs ["-Xlint:-processing"]
   osgi {
-    importPackage [
-      "${importAPIGuardian}",
-      "${importJSpecify}",
-      "${importCommonsLogging}",
-      "jdk.jfr;resolution:=\"optional\"",
-    ]
+    importPackage {
+      remove ["kotlin.*;resolution:=\"optional\""]
+      append ["jdk.jfr;resolution:=\"optional\""]
+    }
     providesLauncher true
   }
 }

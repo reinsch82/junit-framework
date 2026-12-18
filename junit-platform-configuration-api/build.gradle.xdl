@@ -5,6 +5,8 @@ junitLibrary {
   dependencies {
   }
   osgi {
-    importPackage ["${importAPIGuardian}", "${importJSpecify}"]
+    importPackage {
+      remove ["org.junit.platform.commons.logging;status=INTERNAL", "kotlin.*;resolution:=\"optional\""]
+    }
   }
 }

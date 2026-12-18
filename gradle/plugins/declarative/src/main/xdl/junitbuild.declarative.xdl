@@ -29,6 +29,15 @@ plugin {
         api { prepend [{ project ":junit-bom", platform true }] }
         compileOnlyApi { prepend [{ library "apiguardian" }, { library "jspecify" }] }
       }
+      // The packages that most libraries import. A library removes those it does not import.
+      osgi {
+        importPackage [
+          "org.apiguardian.*;resolution:=\"optional\"",
+          "org.jspecify.*;resolution:=\"optional\"",
+          "org.junit.platform.commons.logging;status=INTERNAL",
+          "kotlin.*;resolution:=\"optional\"",
+        ]
+      }
     },
   ]
 }

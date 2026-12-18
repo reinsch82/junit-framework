@@ -1,10 +1,10 @@
 package junitbuild.xdl
 
 import JavaLibraryExtension
-import aQute.bnd.gradle.BundleTaskExtension
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import junitbuild.compatibility.BackwardCompatibilityChecksExtension
 import junitbuild.eclipse.EclipseConventionsExtension
+import junitbuild.extensions.isMavenized
 import junitbuild.extensions.javaModuleName
 import junitbuild.java.UpdateJarAction
 import junitbuild.javadoc.JavadocConventionsExtension
@@ -25,7 +25,6 @@ import org.gradle.kotlin.dsl.configure
 import org.gradle.plugins.ide.eclipse.model.Classpath
 import org.gradle.plugins.ide.eclipse.model.EclipseModel
 import org.gradle.plugins.ide.eclipse.model.SourceFolder
-import org.gradle.kotlin.dsl.extra
 import org.gradle.kotlin.dsl.named
 import org.gradle.kotlin.dsl.newInstance
 import org.gradle.kotlin.dsl.register
@@ -91,8 +90,11 @@ private fun Project.configureDependencies(deps: Dependencies) {
 
 internal fun Project.configureLibrary(data: JunitLibrary) {
 	val shadow = data.shadow().orNull
-	val plugins = listOfNotNull("junitbuild.java-library-conventions", shadow?.let { "junitbuild.shadow-conventions" })
-	configureJvmProject(data, *plugins.toTypedArray())
+	pluginManager.apply("junitbuild.java-library-conventions")
+	if (isMavenized) {
+		configureOsgi(data.osgi().get(), if (shadow != null) "shadowJar" else "jar")
+	}
+	configureJvmProject(data, *listOfNotNull(shadow?.let { "junitbuild.shadow-conventions" }).toTypedArray())
 	description = data.description().get()
 
 	if (!data.backwardCompatibilityChecks().get()) {
@@ -104,15 +106,6 @@ internal fun Project.configureLibrary(data: JunitLibrary) {
 		)
 	}
 	shadow?.let { configureShadow(it) }
-	data.osgi().orNull?.let { osgi ->
-		val publishedJar = if (shadow != null) "shadowJar" else "jar"
-		val projectVersion = version.toString()
-		val junit4Min = libs.findVersion("junit4Min").get().requiredVersion
-		tasks.named<Jar>(publishedJar) {
-			val instructions = bndInstructions(osgi, projectVersion, junit4Min, extra)
-			extensions.configure<BundleTaskExtension> { bnd(instructions) }
-		}
-	}
 	data.manifest().orNull?.let { attributes ->
 		tasks.named<Jar>("jar") { manifest.attributes(attributes) }
 	}
@@ -186,41 +179,4 @@ private fun Project.readModules(modules: List<String>) {
 			}
 		}
 	}
-}
-
-private fun bndInstructions(osgi: Osgi, version: String, junit4Min: String, extra: org.gradle.api.plugins.ExtraPropertiesExtension): String {
-	val macros = mapOf(
-		"\${importAPIGuardian}" to extra["importAPIGuardian"].toString(),
-		"\${importJSpecify}" to extra["importJSpecify"].toString(),
-		"\${importCommonsLogging}" to extra["importCommonsLogging"].toString(),
-		"\${junit4Min}" to junit4Min,
-	)
-	fun expand(entry: String) = macros.entries.fold(entry) { result, (macro, value) -> result.replace(macro, value) }
-
-	val cleanVersion = "\${version_cleanup;$version}"
-	val versionRange = "(version>=$cleanVersion)(!(version>=\${versionmask;+;$cleanVersion}))"
-	val provided = listOfNotNull(
-		osgi.providesEngine().orNull?.let {
-			"org.junit.platform.engine;org.junit.platform.engine='$it';version:Version=\"$cleanVersion\""
-		},
-		if (osgi.providesLauncher().get()) {
-			"org.junit.platform.launcher;org.junit.platform.launcher='junit-platform-launcher';version:Version=\"$cleanVersion\""
-		} else null,
-	)
-	val required = listOfNotNull(
-		osgi.requiresEngine().orNull?.let {
-			"org.junit.platform.engine;filter:='(&(org.junit.platform.engine=$it)$versionRange)';effective:=active"
-		},
-		if (osgi.requiresLauncher().get()) {
-			"org.junit.platform.launcher;filter:='(&(org.junit.platform.launcher=junit-platform-launcher)$versionRange)';effective:=active"
-		} else null,
-	)
-	return buildList {
-		osgi.importPackage().orNull?.let { entries ->
-			add("Import-Package: " + (entries.map(::expand) + "*").joinToString(","))
-		}
-		if (provided.isNotEmpty()) add("Provide-Capability: " + provided.joinToString(","))
-		if (required.isNotEmpty()) add("Require-Capability: " + required.joinToString(","))
-		osgi.instructions().orNull?.let { addAll(it) }
-	}.joinToString("\n")
 }

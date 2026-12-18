@@ -25,7 +25,6 @@ if (project.isMavenized) {
 
 	apply(plugin = "junitbuild.javadoc-conventions")
 	apply(plugin = "junitbuild.publishing-conventions")
-	apply(plugin = "junitbuild.osgi-conventions")
 	apply(plugin = "junitbuild.backward-compatibility")
 
 	java {

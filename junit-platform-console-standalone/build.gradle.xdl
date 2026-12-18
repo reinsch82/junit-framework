@@ -28,12 +28,10 @@ junitLibrary {
   }
   osgi {
     // Customize the imports because this is an aggregate jar.
-    importPackage [
-      "${importAPIGuardian}",
-      "${importJSpecify}",
-      "kotlin.*;resolution:=\"optional\"",
-      "kotlinx.*;resolution:=\"optional\"",
-    ]
+    importPackage {
+      remove ["org.junit.platform.commons.logging;status=INTERNAL"]
+      append ["kotlinx.*;resolution:=\"optional\""]
+    }
     // Disable the APIGuardian plugin: the aggregated projects were already processed.
     instructions ["-export-apiguardian:"]
   }
