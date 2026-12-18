@@ -1,0 +1,42 @@
+junitLibrary {
+  description "JUnit Jupiter API"
+  kotlin {}
+  codeGenerator {}
+  testFixtures {}
+  dependencies {
+    annotationProcessor [
+      { project ":junit-platform-configuration-processor" },
+    ]
+    api [
+      { library "opentest4j" },
+      { project ":junit-platform-commons" },
+    ]
+    compileOnly [
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      { project ":junit-platform-configuration-api" },
+      { project ":junit-platform-engine" },
+    ]
+    testFixturesImplementation [
+      { library "assertj" },
+      { project ":junit-platform-commons", testFixtures true },
+    ]
+    osgiVerification [
+      { project ":junit-jupiter-engine" },
+      { project ":junit-platform-launcher" },
+    ]
+  }
+  javadoc {
+    extraModuleReferences [":junit-platform-engine", ":junit-platform-launcher", ":junit-jupiter-params"]
+  }
+  eclipse {
+    hideModularity false
+  }
+  // Qualified exports; not all annotations need to be processed.
+  compilerArgs ["-Xlint:-module,-processing"]
+  osgi {
+    requiresEngine "junit-jupiter"
+  }
+  jreTestDoubles {
+    maxVersion 22
+  }
+}

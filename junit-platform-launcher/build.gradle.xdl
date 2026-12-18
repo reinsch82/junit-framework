@@ -1,0 +1,32 @@
+junitLibrary {
+  description "JUnit Platform Launcher"
+  testFixtures {}
+  dependencies {
+    annotationProcessor [
+      { project ":junit-platform-configuration-processor" },
+    ]
+    api [
+      { project ":junit-platform-engine" },
+    ]
+    compileOnly [
+      { project ":junit-platform-configuration-api" },
+    ]
+    osgiVerification [
+      { project ":junit-jupiter-engine" },
+    ]
+  }
+  javadoc {
+    extraModuleReferences [":junit-platform-reporting"]
+  }
+  // Not all annotations need to be processed.
+  compilerArgs ["-Xlint:-processing"]
+  osgi {
+    importPackage [
+      "${importAPIGuardian}",
+      "${importJSpecify}",
+      "${importCommonsLogging}",
+      "jdk.jfr;resolution:=\"optional\"",
+    ]
+    providesLauncher true
+  }
+}

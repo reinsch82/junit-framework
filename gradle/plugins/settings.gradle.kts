@@ -23,6 +23,7 @@ rootProject.name = "plugins"
 include("antora")
 include("backward-compatibility")
 include("common")
+include("declarative")
 include("code-generator")
 include("javadoc")
 include("publishing")

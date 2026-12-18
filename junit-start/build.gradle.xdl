@@ -1,0 +1,15 @@
+junitLibrary {
+  description "JUnit Start Module"
+  dependencies {
+    api [
+      { project ":junit-jupiter" },
+    ]
+    compileOnlyApi [
+      { project ":junit-jupiter-engine" },
+    ]
+    implementation [
+      { project ":junit-platform-launcher" },
+      { project ":junit-platform-console" },
+    ]
+  }
+}

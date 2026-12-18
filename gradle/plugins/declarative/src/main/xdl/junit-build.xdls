@@ -1,0 +1,351 @@
+package junitbuild.xdl
+
+// --- Roots -------------------------------------------------------------------------------------
+
+/// The root project of the JUnit build.
+root JunitBuild {
+  junitBuild {
+    /// The description of the root project.
+    description: String
+    /// The group of the root project.
+    group: String
+    /// Projects whose code coverage is aggregated, in addition to the modular projects, as
+    /// `":path"` entries.
+    coverage: [String]?
+  }
+}
+
+/// The JUnit Bill of Materials. It constrains every published JUnit module to this version.
+root JunitBom {
+  junitBom {
+    /// The project description, used as the name of the published POM.
+    description: String
+    /// The description in the published POM.
+    pomDescription: String
+  }
+}
+
+/// A JUnit library that is published to Maven Central.
+/// It is built by `junitbuild.java-library-conventions`.
+root JunitLibrary with JvmProject {
+  junitLibrary {
+    /// The project description, used as the name of the published POM.
+    description: String
+    /// Whether the public API is checked against the last release.
+    backwardCompatibilityChecks: Bool = true
+    /// Javadoc settings.
+    javadoc: Javadoc?
+    /// OSGi metadata of the published jar.
+    osgi: Osgi?
+    /// Shades libraries into the published jar, with `junitbuild.shadow-conventions`.
+    shadow: Shadow?
+    /// Classes left out of the jar that code coverage reads, as patterns such as
+    /// `"org/example/Foo.class"`.
+    codeCoverageExcludes: [String]?
+    /// Attributes of the jar manifest. A shaded jar inherits them.
+    manifest: [String: String]?
+  }
+}
+
+/// A project of tests for the JUnit libraries, in Java and Kotlin, with the test conventions of
+/// the build. It is not published.
+root JunitTests with JvmProject {
+  junitTests {}
+}
+
+/// The documentation of JUnit: the Antora site, the aggregated Javadoc and the generated tables,
+/// and the tests of its examples, in Java and Kotlin, with the test conventions of the build.
+/// It is built by `junitbuild.documentation`.
+root JunitDocumentation with JvmProject {
+  junitDocumentation {
+    /// Libraries on the classpath of the aggregated Javadoc, besides the modular projects.
+    javadocClasspath: [Dependency]?
+    /// Libraries in the API report, besides the modular projects.
+    apiReport: [Dependency]?
+    /// Dependencies of the `tools` source set.
+    tools: [Dependency]?
+    /// Constraints of the PlantUML classpath.
+    plantumlConstraints: [Constraint]?
+  }
+}
+
+// --- Shared by the roots of Java projects ------------------------------------------------------
+
+/// What every Java project of the JUnit build can configure.
+trait JvmProject {
+  /// The Java version of the main code. The default is 17.
+  mainJavaVersion: Int?
+  /// The Java version of the tests. The default is 25.
+  testJavaVersion: Int?
+  /// Benchmarks in `src/jmh`, run with the `jmh` task of the JMH Gradle plugin.
+  jmh: Jmh?
+  /// The dependencies, by configuration.
+  dependencies: Dependencies?
+  /// More options for the Java compiler of the main code.
+  compilerArgs: [String]?
+  /// More options for the Java compiler of the tests.
+  testCompilerArgs: [String]?
+  /// NullAway settings of the main code.
+  nullaway: Nullaway?
+  /// Eclipse settings.
+  eclipse: Eclipse?
+}
+
+/// Dependencies by configuration.
+record Dependencies {
+  api: [Dependency]?
+  implementation: [Dependency]?
+  compileOnly: [Dependency]?
+  compileOnlyApi: [Dependency]?
+  runtimeOnly: [Dependency]?
+  annotationProcessor: [Dependency]?
+  testImplementation: [Dependency]?
+  testCompileOnly: [Dependency]?
+  testRuntimeOnly: [Dependency]?
+  testAnnotationProcessor: [Dependency]?
+  testFixturesApi: [Dependency]?
+  testFixturesImplementation: [Dependency]?
+  /// Libraries shaded into the published jar. Requires the `shadow` block of a library.
+  shadowed: [Dependency]?
+  /// Bundles that the OSGi verification resolves this library against.
+  osgiVerification: [Dependency]?
+  /// Dependencies of the benchmarks. Requires [jmh][JvmProject.jmh].
+  jmh: [Dependency]?
+}
+
+/// A dependency: a project, a library or bundle of the version catalog `libs`, or a module as
+/// `"group:name:version"`.
+type Dependency = String | ProjectDependency | LibraryDependency | BundleDependency
+
+/// A dependency on a project of this build.
+record ProjectDependency {
+  /// The path of the project, such as `":junit-platform-commons"`.
+  project: String
+  /// Whether to depend on the test fixtures of the project.
+  testFixtures: Bool = false
+  /// Whether to depend on the project as a platform.
+  platform: Bool = false
+  /// A feature of the project to depend on, such as `"process-starter"`.
+  feature: String?
+  /// Why the dependency is needed.
+  because: String?
+}
+
+/// A dependency on a library of the version catalog `libs`.
+record LibraryDependency {
+  /// The alias of the library, such as `"assertj"` or `"openTestReporting.events"`.
+  library: String
+  /// Whether to depend on the library as a platform.
+  platform: Bool = false
+  /// A group whose modules are left out of the transitive dependencies.
+  excludeGroup: String?
+  /// Why the dependency is needed.
+  because: String?
+}
+
+/// A dependency on a bundle of the version catalog `libs`.
+record BundleDependency {
+  /// The alias of the bundle, such as `"xmlunit"`.
+  bundle: String
+}
+
+/// A version constraint on a module.
+record Constraint {
+  /// The module, as `"group:name"`.
+  module: String
+  /// The version that the module must have at least.
+  require: String
+  /// Why the constraint is needed.
+  because: String?
+}
+
+/// Javadoc settings of a library.
+record Javadoc {
+  /// Projects whose modules the Javadoc may reference although the library does not depend on
+  /// them, as `":path"` entries.
+  extraModuleReferences: [String]?
+}
+
+/// OSGi metadata of a library, written by bnd.
+record Osgi {
+  /// Replaces the conventions' `Import-Package` entries. bnd adds `*` at the end.
+  /// The entries can use the bnd macros `${importAPIGuardian}`, `${importJSpecify}`,
+  /// `${importCommonsLogging}` and `${junit4Min}`.
+  importPackage: [String]?
+  /// The id of the test engine that the bundle provides, such as `"junit-jupiter"`.
+  providesEngine: String?
+  /// Whether the bundle provides the launcher.
+  providesLauncher: Bool = false
+  /// The id of a test engine, of the same version, that the bundle requires.
+  requiresEngine: String?
+  /// Whether the bundle requires the launcher of the same version.
+  requiresLauncher: Bool = false
+  /// More bnd instructions, one per entry.
+  instructions: [String]?
+}
+
+/// Libraries shaded into the published jar.
+record Shadow {
+  /// Package relocations, from the original package to the shaded one.
+  relocations: [String: String]?
+  /// Files left out of the jar, as patterns.
+  excludes: [String]?
+  /// Files of the project folder added to `META-INF` of the jar.
+  licenses: [String]?
+  /// Files of shaded jars added at the top of the jar.
+  extractedLicenses: [ExtractedFile]?
+  /// Modules of the shaded libraries that the main code reads.
+  readsModules: [String]?
+  /// The main class of the jar, set with the `jar` tool.
+  mainClass: String?
+  /// Whether service files of the shaded jars are merged.
+  mergeServiceFiles: Bool = false
+}
+
+/// A file taken from a shaded jar.
+record ExtractedFile {
+  /// Part of the name of the jar, such as `"fastcsv"`.
+  jar: String
+  /// The path of the file in the jar.
+  path: String
+  /// The name of the file in the published jar.
+  name: String
+}
+
+/// Benchmarks with JMH.
+record Jmh {
+  /// More options for the Java compiler of the benchmarks.
+  compilerArgs: [String]?
+  /// Annotations that NullAway treats as initializers in the benchmarks.
+  nullawayInitializerAnnotations: [String]?
+  /// How JMH handles duplicate classes.
+  duplicateClasses: DuplicatesStrategy?
+  /// The number of forks.
+  fork: Int?
+  /// The number of warmup iterations.
+  warmupIterations: Int?
+  /// The number of measurement iterations.
+  iterations: Int?
+}
+
+/// How duplicate files are handled.
+type DuplicatesStrategy = Symbol where it in [:include, :exclude, :warn, :fail]
+
+/// NullAway settings.
+record Nullaway {
+  /// Annotations of fields that NullAway does not check.
+  excludedFieldAnnotations: [String]?
+}
+
+/// Eclipse settings.
+record Eclipse {
+  /// Whether Eclipse hides the module of the project.
+  hideModularity: Bool?
+  /// The files that Eclipse leaves out of a source folder, by the path of the folder, such as
+  /// `["src/test/java": ["**/KotlinCallerTests.java"]]`. Eclipse can't compile Java code that
+  /// uses compiled Kotlin code.
+  sourceFolderExcludes: [String: [String]]?
+}
+
+// --- Features that a project turns on with a block ---------------------------------------------
+
+/// Kotlin code in the library. The compiler treats warnings as errors.
+extension KotlinLanguage for JunitLibrary {
+  kotlin {}
+}
+
+/// Test fixtures that other projects can depend on, with `java-test-fixtures`.
+extension TestFixtures for JunitLibrary {
+  testFixtures {}
+}
+
+/// The test conventions of the build: JUnit Jupiter with AssertJ and Mockito, retries and Test
+/// Distribution on Develocity, and an HTML report of the Open Test Reporting files. Projects of
+/// tests and the documentation always use them.
+extension TestConventions for JunitLibrary {
+  testing {}
+}
+
+/// Groovy code, with `groovy`. Eclipse does not get the Groovy nature.
+extension GroovyLanguage for JvmProject {
+  groovy {}
+}
+
+/// Runs the tests also against JUnit 4.12, in the task `test_4_12`, which `check` depends on.
+extension Junit4Compatibility for JvmProject {
+  junit4Compatibility {
+    /// The tests that `test_4_12` runs, as patterns of class or method names, such as
+    /// `"org.junit.jupiter.migrationsupport.*"`. When omitted, it runs all tests.
+    includeTestsMatching: [String]?
+    /// The tags of the tests that `test_4_12` runs, such as `"junit4"`. When omitted, it runs all tests.
+    includeTags: [String]?
+  }
+}
+
+/// Generates code for JRE versions from templates, with `junitbuild.code-generator`.
+extension CodeGenerator for JvmProject {
+  codeGenerator {}
+}
+
+// --- One-off logic ------------------------------------------------------------------------------
+
+/// Generates test doubles for JRE versions into the test fixtures.
+extension JreTestDoubles for JunitLibrary {
+  jreTestDoubles {
+    /// The highest JRE version to generate.
+    maxVersion: Int
+  }
+}
+
+/// Compiles the main code with its own output patched into its module, for qualified exports.
+extension PatchModule for JunitLibrary {
+  patchModule {}
+}
+
+/// The build logic of the Vintage engine: a test task without JUnit 4, and Groovy 2.x on JDK 17.
+extension VintageEngine for JunitLibrary {
+  vintageEngine {}
+}
+
+/// The build logic of the standalone console launcher: the aggregate jar and its licenses.
+extension StandaloneConsoleLauncher for JunitLibrary {
+  standaloneConsoleLauncher {}
+}
+
+/// The build logic of the Jupiter tests.
+extension JupiterTests for JunitTests {
+  jupiterTests {}
+}
+
+/// The build logic of the platform tests: the process starter, and tests with Woodstox.
+extension PlatformTests for JunitTests {
+  platformTests {
+    /// Dependencies of the process starter feature.
+    processStarter: [Dependency]?
+    /// Libraries on the classpath of `testWoodstox`.
+    woodstox: [Dependency]?
+  }
+}
+
+/// The build logic of the tooling support tests: the ArchUnit and GraalVM test suites, and the
+/// jars, Maven repository and distributions that the tests use.
+extension ToolingSupportTests for JunitTests {
+  toolingSupportTests {
+    /// Third-party jars that the tests put on the classpath of their builds.
+    thirdPartyJars: [Dependency]?
+    /// Constraints of the third-party jars.
+    thirdPartyJarsConstraints: [Constraint]?
+    /// Jars that the Ant tests use.
+    antJars: [Dependency]?
+    /// Dependencies of the ArchUnit test suite.
+    archUnit: SuiteDependencies?
+    /// Dependencies of the GraalVM test suite.
+    graalVmTest: SuiteDependencies?
+  }
+}
+
+/// Dependencies of a test suite.
+record SuiteDependencies {
+  implementation: [Dependency]?
+  runtimeOnly: [Dependency]?
+}

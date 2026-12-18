@@ -1,0 +1,23 @@
+settings {
+  pluginManagement {
+    repositories [:gradlePluginPortal]
+    includedBuilds ["gradle/base", "gradle/plugins"]
+  }
+  plugins [
+    { id "junitbuild.build-parameters" }
+    { id "junitbuild.maven-central-publishing" }
+    { id "junitbuild.settings-conventions" }
+    { id "junitbuild.project-layout" }
+    { id "junitbuild.declarative" }
+    // Add the Kotlin plugin to the classpath to avoid classloader issues due
+    // to included builds (see https://github.com/gradle/gradle/issues/31278).
+    // Keep the version in sync with libs.versions.toml; Renovate does not read .xdl files.
+    { id "org.jetbrains.kotlin.jvm", version "2.4.21", apply false }
+  ]
+  dependencyResolutionManagement {
+    repositories [:mavenCentral]
+  }
+  rootProject {
+    name "junit-framework"
+  }
+}

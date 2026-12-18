@@ -1,0 +1,36 @@
+junitTests {
+  codeGenerator {}
+  junit4Compatibility {
+    includeTestsMatching ["org.junit.jupiter.migrationsupport.*"]
+  }
+  groovy {}
+  eclipse {
+    // Eclipse can't compile these test classes, since they use compiled Kotlin code.
+    sourceFolderExcludes [
+      "src/test/java": ["**/AtypicalJvmMethodNameTests.java", "**/TestInstanceLifecycleKotlinTests.java"],
+    ]
+  }
+  dependencies {
+    testImplementation [
+      { project ":junit-jupiter" },
+      { project ":junit-jupiter-migrationsupport" },
+      { project ":junit-platform-launcher" },
+      { project ":junit-platform-suite-engine" },
+      { project ":junit-platform-testkit" },
+      { project ":junit-platform-commons", testFixtures true },
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      { library "jimfs" },
+      { library "junit4" },
+      { library "kotlinx-coroutines-core" },
+      { library "groovy" },
+      { project ":junit-jupiter-api", testFixtures true },
+      { project ":junit-jupiter-engine", testFixtures true },
+      { project ":junit-platform-launcher", testFixtures true },
+      { project ":junit-platform-reporting", testFixtures true },
+    ]
+    testRuntimeOnly [
+      "org.jetbrains.kotlin:kotlin-reflect",
+    ]
+  }
+  jupiterTests {}
+}

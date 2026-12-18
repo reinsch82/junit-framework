@@ -1,0 +1,41 @@
+junitLibrary {
+  description "JUnit Platform Console Standalone"
+  // Already checked by the individual projects.
+  backwardCompatibilityChecks false
+  dependencies {
+    // The standalone jar contains its dependencies and publishes none.
+    api { remove [{ project ":junit-bom", platform true }] }
+    compileOnlyApi { remove [{ library "apiguardian" }, { library "jspecify" }] }
+    shadowed [
+      { project ":junit-platform-reporting" },
+      { project ":junit-platform-console" },
+      { project ":junit-platform-suite-engine" },
+      { project ":junit-jupiter-engine" },
+      { project ":junit-jupiter-params" },
+      { project ":junit-vintage-engine" },
+      { library "apiguardian", because "downstream projects need it to avoid compiler warnings" },
+    ]
+    osgiVerification [
+      { library "openTestReporting-tooling-spi" },
+    ]
+  }
+  manifest [
+    "Automatic-Module-Name": "org.junit.platform.console.standalone",
+    "Main-Class": "org.junit.platform.console.ConsoleLauncher",
+  ]
+  shadow {
+    mergeServiceFiles true
+  }
+  osgi {
+    // Customize the imports because this is an aggregate jar.
+    importPackage [
+      "${importAPIGuardian}",
+      "${importJSpecify}",
+      "kotlin.*;resolution:=\"optional\"",
+      "kotlinx.*;resolution:=\"optional\"",
+    ]
+    // Disable the APIGuardian plugin: the aggregated projects were already processed.
+    instructions ["-export-apiguardian:"]
+  }
+  standaloneConsoleLauncher {}
+}

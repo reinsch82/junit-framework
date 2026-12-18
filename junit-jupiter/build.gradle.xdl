@@ -1,0 +1,24 @@
+junitLibrary {
+  description "JUnit Jupiter (Aggregator)"
+  // Already checked by the aggregated projects.
+  backwardCompatibilityChecks false
+  dependencies {
+    api [
+      { project ":junit-jupiter-api" },
+      { project ":junit-jupiter-params" },
+    ]
+    implementation [
+      { project ":junit-jupiter-engine" },
+    ]
+    // An aggregator has no API of its own, so its consumers need not compile against the annotations.
+    compileOnlyApi { remove [{ library "apiguardian" }, { library "jspecify" }] }
+    compileOnly [
+      { library "apiguardian" },
+      { library "jspecify" },
+    ]
+    osgiVerification [
+      { project ":junit-jupiter-engine" },
+      { project ":junit-platform-launcher" },
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+junitTests {
+  junit4Compatibility {
+    includeTags ["junit4"]
+  }
+  jmh {
+    duplicateClasses :warn
+    fork 1
+    warmupIterations 1
+    iterations 5
+  }
+  eclipse {
+    // The test resources of the modules-2500 folder hold Foo.java and FooBar.java.
+    sourceFolderExcludes [
+      "src/test/resources": ["**/Foo*.java"],
+    ]
+  }
+  dependencies {
+    testImplementation [
+      // Things we are testing
+      { project ":junit-platform-commons" },
+      { project ":junit-platform-configuration-processor" },
+      { project ":junit-platform-console" },
+      { project ":junit-platform-engine" },
+      { project ":junit-platform-launcher" },
+      { project ":junit-platform-suite-engine" },
+      // Things we are testing with
+      { project ":junit-platform-testkit" },
+      { project ":junit-platform-commons", testFixtures true },
+      { project ":junit-platform-engine", testFixtures true },
+      { project ":junit-platform-launcher", testFixtures true },
+      { project ":junit-jupiter-engine" },
+      { project ":junit-jupiter-engine", testFixtures true },
+      { project ":junit-jupiter-params", testFixtures true },
+      { library "apiguardian" },
+      { library "classgraph" },
+      { library "jimfs" },
+      { library "jfrunit", excludeGroup "org.junit.vintage" },
+      { library "joox" },
+      { library "openTestReporting-tooling-core" },
+      { library "picocli" },
+      { bundle "xmlunit" },
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      { project ":junit-jupiter-api", testFixtures true },
+      { project ":junit-platform-reporting", testFixtures true },
+      { project ":platform-tests", feature "process-starter" },
+    ]
+    testRuntimeOnly [
+      { library "groovy", because "`ReflectionUtilsTests.findNestedClassesWithInvalidNestedClassFile` needs it" },
+    ]
+    jmh [
+      { project ":junit-jupiter-api" },
+      { library "junit4" },
+    ]
+  }
+  platformTests {
+    processStarter [
+      { library "groovy", because "it provides convenience methods to handle process output" },
+      { library "commons-io", because "it uses TeeOutputStream" },
+      { library "opentest4j", because "it throws TestAbortedException" },
+    ]
+    woodstox [
+      { library "woodstox" },
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+junitTests {
+  mainJavaVersion 25
+  dependencies {
+    implementation [
+      { library "commons-io", because "moving/deleting directory trees" },
+      { project ":junit-jupiter-api", because "it uses the OS enum to support Windows" },
+    ]
+    api [
+      { project ":platform-tests", feature "process-starter" },
+    ]
+    testImplementation [
+      { library "bndlib", because "parsing OSGi metadata" },
+      { library "ant", because "we reference Ant's main class" },
+      { bundle "xmlunit" },
+      { project ":junit-jupiter-api", testFixtures true },
+      { project ":junit-platform-reporting", testFixtures true },
+      { library "snapshotTests-junit5" },
+      { library "snapshotTests-xml" },
+    ]
+    testRuntimeOnly [
+      { library "slf4j-julBinding", because "provide appropriate SLF4J binding" },
+    ]
+  }
+  toolingSupportTests {
+    thirdPartyJars [
+      { library "junit4", excludeGroup "org.hamcrest" },
+      { library "assertj" },
+      { library "apiguardian" },
+      { library "fastcsv" },
+      { library "hamcrest" },
+      { library "jakarta-json-api" },
+      { library "jimfs" },
+      { library "jspecify" },
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlin:kotlin-reflect",
+      { library "kotlinx-coroutines-core" },
+      { library "opentest4j" },
+      { library "openTestReporting-events" },
+      { library "openTestReporting-tooling-spi" },
+      { library "owasp-java-html-sanitizer" },
+      { library "picocli" },
+    ]
+    thirdPartyJarsConstraints [
+      { module "com.google.guava:guava", require "33.7.2-jre", because "Workaround for CVE-2026-102554" },
+    ]
+    antJars [
+      { project ":junit-bom", platform true },
+      { bundle "ant" },
+      { project ":junit-platform-console-standalone" },
+      { project ":junit-platform-launcher" },
+      { project ":junit-platform-reporting" },
+    ]
+    archUnit {
+      implementation [
+        { library "archunit", because "checking the architecture" },
+        { library "apiguardian", because "we validate that public classes are annotated" },
+        { library "jspecify", because "we validate that packages are annotated" },
+        { library "assertj" },
+      ]
+      runtimeOnly [
+        { bundle "log4j" },
+      ]
+    }
+    graalVmTest {
+      implementation [
+        { project ":platform-tooling-support-tests" },
+        { project ":junit-jupiter" },
+        { project ":junit-jupiter-api", testFixtures true },
+        { library "assertj" },
+        { library "jackson-databind", because "parsing GraalVM reachability metadata" },
+      ]
+      runtimeOnly [
+        { project ":junit-platform-launcher" },
+        { project ":junit-platform-reporting" },
+        { library "openTestReporting-events" },
+        { bundle "log4j" },
+      ]
+    }
+  }
+}

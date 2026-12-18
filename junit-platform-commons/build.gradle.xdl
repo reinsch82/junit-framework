@@ -1,0 +1,32 @@
+junitLibrary {
+  description "JUnit Platform Commons"
+  kotlin {}
+  testFixtures {}
+  dependencies {
+    compileOnly [
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      "org.jetbrains.kotlin:kotlin-reflect",
+      { library "kotlinx-coroutines-core" },
+    ]
+    testFixturesImplementation [
+      { library "assertj" },
+    ]
+  }
+  javadoc {
+    extraModuleReferences [":junit-platform-engine"]
+  }
+  eclipse {
+    hideModularity false
+  }
+  // Qualified exports.
+  compilerArgs ["-Xlint:-module"]
+  patchModule {}
+  osgi {
+    importPackage [
+      "${importAPIGuardian}",
+      "${importJSpecify}",
+      "kotlin.*;resolution:=\"optional\"",
+      "kotlinx.*;resolution:=\"optional\"",
+    ]
+  }
+}

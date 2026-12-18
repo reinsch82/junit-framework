@@ -1,0 +1,34 @@
+plugin {
+  displayName "JUnit declarative conventions"
+  description "Lets the projects of the JUnit build be configured with build.gradle.xdl."
+  reactions [
+    :junitbuild.xdl.JunitBuildReaction,
+    :junitbuild.xdl.JunitBomReaction,
+    :junitbuild.xdl.JunitLibraryReaction,
+    :junitbuild.xdl.JunitTestsReaction,
+    :junitbuild.xdl.JunitDocumentationReaction,
+    :junitbuild.xdl.KotlinLanguageReaction,
+    :junitbuild.xdl.TestFixturesReaction,
+    :junitbuild.xdl.TestConventionsReaction,
+    :junitbuild.xdl.GroovyLanguageReaction,
+    :junitbuild.xdl.Junit4CompatibilityReaction,
+    :junitbuild.xdl.CodeGeneratorReaction,
+    :junitbuild.xdl.JreTestDoublesReaction,
+    :junitbuild.xdl.PatchModuleReaction,
+    :junitbuild.xdl.VintageEngineReaction,
+    :junitbuild.xdl.StandaloneConsoleLauncherReaction,
+    :junitbuild.xdl.JupiterTestsReaction,
+    :junitbuild.xdl.PlatformTestsReaction,
+    :junitbuild.xdl.ToolingSupportTestsReaction,
+  ]
+  defaults [
+    // Every library aligns the versions of its JUnit dependencies with the BOM, and its consumers
+    // compile against the API Guardian and JSpecify annotations it uses.
+    junitbuild.xdl.JunitLibrary {
+      dependencies {
+        api { prepend [{ project ":junit-bom", platform true }] }
+        compileOnlyApi { prepend [{ library "apiguardian" }, { library "jspecify" }] }
+      }
+    },
+  ]
+}

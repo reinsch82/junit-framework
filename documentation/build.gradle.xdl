@@ -1,0 +1,54 @@
+junitDocumentation {
+  mainJavaVersion 17
+  testJavaVersion 17
+  dependencies {
+    implementation [
+      { project ":junit-jupiter-api", because "Jupiter API is used in src/main/java" },
+    ]
+    compileOnlyApi [
+      { library "jspecify" },
+    ]
+    testAnnotationProcessor [
+      { project ":junit-platform-configuration-processor" },
+    ]
+    testCompileOnly [
+      { project ":junit-platform-configuration-api" },
+    ]
+    testImplementation [
+      { project ":junit-jupiter-migrationsupport" },
+      { project ":junit-platform-console" },
+      { project ":junit-platform-suite" },
+      { project ":junit-platform-testkit" },
+      { project ":junit-vintage-engine" },
+      "org.jetbrains.kotlin:kotlin-stdlib",
+      { library "kotlinx-coroutines-test" },
+      { library "jimfs", because "Jimfs is used in src/test/java" },
+    ]
+    testRuntimeOnly [
+      "org.jetbrains.kotlin:kotlin-reflect",
+    ]
+  }
+  // Qualified exports; not all annotations need to be processed.
+  testCompilerArgs ["-Xlint:-module,-processing"]
+  javadocClasspath [
+    { library "picocli" },
+    { library "fastcsv" },
+    { library "openTestReporting-events" },
+    { library "owasp-java-html-sanitizer" },
+    { library "jakarta-json-api" },
+    { library "kotlinx-coroutines-core" },
+    "org.jetbrains.kotlin:kotlin-stdlib",
+    "org.jetbrains.kotlin:kotlin-reflect",
+  ]
+  apiReport [
+    { library "openTestReporting-tooling-spi" },
+  ]
+  tools [
+    { project ":junit-platform-commons" },
+    { library "classgraph" },
+    { library "apiguardian" },
+  ]
+  plantumlConstraints [
+    { module "com.google.guava:guava", require "33.7.2-jre", because "workaround for CVE-2026-102554" },
+  ]
+}

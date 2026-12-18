@@ -1,0 +1,10 @@
+junitLibrary {
+  description "JUnit Platform Configuration API"
+  // Not yet released.
+  backwardCompatibilityChecks false
+  dependencies {
+  }
+  osgi {
+    importPackage ["${importAPIGuardian}", "${importJSpecify}"]
+  }
+}

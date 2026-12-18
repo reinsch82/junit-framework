@@ -1,0 +1,183 @@
+package junitbuild.xdl
+
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+
+/** The `junitLibrary` root: its conventions, the defaults of the plugin, and the dependency forms. */
+class JunitLibraryTests : AbstractDeclarativeTest() {
+
+	@Test
+	fun `a library gets the library conventions, the BOM and the annotations`() {
+		mavenized += ":lib"
+		modular += ":lib"
+		writeBuild(":lib" to """
+			junitLibrary {
+			  description "Lib"
+			  dependencies {
+			    api [{ project ":other" }]
+			    compileOnlyApi [{ library "opentest4j" }]
+			  }
+			}
+			""", ":other" to """
+			junitLibrary {
+			  description "Other"
+			}
+			""")
+
+		val lib = model(":lib")
+
+		assertThat(lib.tasks).contains("checkstyleMain", "codeCoverageClassesJar", "publishMavenPublicationToTempRepository")
+		assertThat(lib.tasks).doesNotContain("compileKotlin", "testFixturesJar", "generateOpenTestHtmlReport")
+		assertThat(lib.dependencies("api")).containsExactly("project :junit-bom category=platform", "project :other")
+		assertThat(lib.dependencies("compileOnlyApi"))
+			.containsExactly("org.apiguardian:apiguardian-api", "org.jspecify:jspecify", "org.opentest4j:opentest4j")
+	}
+
+	@Test
+	fun `a project removes the defaults that do not apply to it`() {
+		mavenized += ":aggregator"
+		writeBuild(":aggregator" to """
+			junitLibrary {
+			  description "Aggregator"
+			  dependencies {
+			    compileOnlyApi { remove [{ library "apiguardian" }, { library "jspecify" }] }
+			    compileOnly [{ library "apiguardian" }]
+			  }
+			}
+			""")
+
+		val aggregator = model(":aggregator")
+
+		assertThat(aggregator.dependencies("api")).containsExactly("project :junit-bom category=platform")
+		assertThat(aggregator.dependencies("compileOnlyApi")).isEmpty()
+		assertThat(aggregator.dependencies("compileOnly")).containsExactly("org.apiguardian:apiguardian-api")
+	}
+
+	@Test
+	fun `each form of a dependency becomes the matching Gradle dependency`() {
+		mavenized += ":fixtures"
+		writeBuild(":lib" to """
+			junitLibrary {
+			  description "Lib"
+			  testFixtures {}
+			  dependencies {
+			    testImplementation [
+			      "org.example:module:1.0",
+			      { project ":fixtures", testFixtures true },
+			      { project ":fixtures", feature "process-starter", because "it starts processes" },
+			      { library "junit4", excludeGroup "org.hamcrest", because "it runs JUnit 4 tests" },
+			      { library "jimfs", platform true },
+			      { bundle "xmlunit" },
+			    ]
+			  }
+			}
+			""", ":fixtures" to """
+			junitLibrary {
+			  description "Fixtures"
+			  testFixtures {}
+			}
+			""")
+
+		val lib = model(":lib")
+
+		assertThat(lib.dependencies("testImplementation")).containsSubsequence(
+			"org.example:module",
+			"project :fixtures capability=org.junit:fixtures-test-fixtures",
+			"project :fixtures capability=org.junit:fixtures-process-starter because=it starts processes",
+			"junit:junit exclude=org.hamcrest because=it runs JUnit 4 tests",
+			"com.google.jimfs:jimfs category=platform",
+			"org.xmlunit:xmlunit-assertj3",
+			"org.xmlunit:xmlunit-placeholders",
+		)
+	}
+
+	@Test
+	fun `each block adds its tasks`() {
+		writeBuild(":lib" to """
+			junitLibrary {
+			  description "Lib"
+			  kotlin {}
+			  testFixtures {}
+			  testing {}
+			  groovy {}
+			  junit4Compatibility {}
+			  codeGenerator {}
+			}
+			""")
+
+		assertThat(model(":lib").tasks).contains(
+			"compileKotlin",
+			"testFixturesJar",
+			"generateOpenTestHtmlReport",
+			"compileGroovy",
+			"test_4_12",
+			"generateCode",
+		)
+	}
+
+	@Test
+	fun `dependencies in a configuration that no block creates fail the build`() {
+		writeBuild(":lib" to """
+			junitLibrary {
+			  description "Lib"
+			  dependencies {
+			    testFixturesApi [{ library "opentest4j" }]
+			  }
+			}
+			""")
+
+		val result = fails(":lib:help")
+
+		assertThat(result.output).contains(
+			"Project ':lib' declares dependencies in 'testFixturesApi', but no plugin of the project creates that configuration.",
+			"Is a block such as `testFixtures {}` missing?",
+		)
+	}
+
+	@Test
+	fun `the osgi block becomes bnd instructions of the jar`() {
+		mavenized += ":engine"
+		writeBuild(":engine" to """
+			junitLibrary {
+			  description "Engine"
+			  osgi {
+			    importPackage ["${'$'}{importAPIGuardian}", "org.example.*;version=\"[${'$'}{junit4Min},5)\""]
+			    providesEngine "example-engine"
+			    requiresLauncher true
+			  }
+			}
+			""")
+
+		val bnd = model(":engine").bnd()
+
+		assertThat(bnd).isNotNull()
+		val instructions = bnd!!.lines()
+		assertThat(instructions.single { it.startsWith("Import-Package: ") })
+			.doesNotContain("${'$'}{importAPIGuardian}", "${'$'}{junit4Min}")
+			.contains("org.apiguardian", "org.example.*;version=\"[4.12,5)\"")
+			.endsWith(",*")
+		assertThat(instructions.single { it.startsWith("Provide-Capability: ") })
+			.contains("org.junit.platform.engine;org.junit.platform.engine='example-engine'")
+		assertThat(instructions.single { it.startsWith("Require-Capability: ") })
+			.contains("org.junit.platform.launcher=junit-platform-launcher")
+	}
+
+	@Test
+	fun `a library with a shadow block gets a shadow jar with its bnd instructions`() {
+		mavenized += ":shaded"
+		writeBuild(":shaded" to """
+			junitLibrary {
+			  description "Shaded"
+			  shadow {}
+			  osgi {
+			    providesLauncher true
+			  }
+			}
+			""")
+
+		val shaded = model(":shaded")
+
+		assertThat(shaded.tasks).contains("shadowJar")
+		assertThat(shaded.bnd("shadowJar")).contains("org.junit.platform.launcher='junit-platform-launcher'")
+	}
+}

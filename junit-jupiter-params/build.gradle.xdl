@@ -1,0 +1,32 @@
+junitLibrary {
+  description "JUnit Jupiter Params"
+  kotlin {}
+  testFixtures {}
+  dependencies {
+    api [
+      { project ":junit-jupiter-api" },
+    ]
+    shadowed [
+      { library "fastcsv" },
+    ]
+    compileOnly [
+      "org.jetbrains.kotlin:kotlin-stdlib",
+    ]
+    osgiVerification [
+      { project ":junit-jupiter-engine" },
+      { project ":junit-platform-launcher" },
+    ]
+  }
+  shadow {
+    relocations ["de.siegmar.fastcsv": "org.junit.jupiter.params.shadow.de.siegmar.fastcsv"]
+    excludes ["META-INF/LICENSE"]
+    extractedLicenses [
+      { jar "fastcsv", path "META-INF/LICENSE", name "LICENSE-fastcsv" },
+    ]
+    readsModules ["de.siegmar.fastcsv"]
+  }
+  jmh {
+    compilerArgs ["-Xlint:-processing"]
+    nullawayInitializerAnnotations ["org.openjdk.jmh.annotations.Setup"]
+  }
+}

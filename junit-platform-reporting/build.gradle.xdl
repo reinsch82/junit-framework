@@ -1,0 +1,32 @@
+junitLibrary {
+  description "JUnit Platform Reporting"
+  testFixtures {}
+  dependencies {
+    api [
+      { project ":junit-platform-launcher" },
+    ]
+    implementation [
+      { library "openTestReporting-tooling-spi" },
+    ]
+    shadowed [
+      { library "openTestReporting-events" },
+    ]
+    osgiVerification [
+      { project ":junit-jupiter-engine" },
+      { project ":junit-platform-launcher" },
+      { library "openTestReporting-tooling-spi" },
+    ]
+    testFixturesApi [
+      { project ":junit-jupiter-api" },
+    ]
+  }
+  shadow {
+    relocations [
+      "org.opentest4j.reporting.events": "org.junit.platform.reporting.shadow.org.opentest4j.reporting.events",
+      "org.opentest4j.reporting.schema": "org.junit.platform.reporting.shadow.org.opentest4j.reporting.schema",
+    ]
+    excludes ["META-INF/LICENSE.md"]
+    licenses ["LICENSE-open-test-reporting.md"]
+    readsModules ["org.opentest4j.reporting.events"]
+  }
+}

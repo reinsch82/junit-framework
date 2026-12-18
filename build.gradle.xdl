@@ -1,0 +1,5 @@
+junitBuild {
+  description "JUnit"
+  group "org.junit"
+  coverage [":documentation", ":jupiter-tests", ":platform-tests"]
+}

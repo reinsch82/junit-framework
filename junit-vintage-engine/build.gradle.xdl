@@ -1,0 +1,57 @@
+junitLibrary {
+  description "JUnit Vintage Engine"
+  junit4Compatibility {}
+  testing {}
+  testFixtures {}
+  groovy {}
+  dependencies {
+    annotationProcessor [
+      { project ":junit-platform-configuration-processor" },
+    ]
+    api [
+      { project ":junit-platform-engine" },
+      { library "junit4" },
+    ]
+    compileOnly [
+      { project ":junit-platform-configuration-api" },
+    ]
+    testFixturesApi [
+      { library "groovy2-bom", platform true },
+      { library "spock1" },
+    ]
+    testFixturesImplementation [
+      { project ":junit-platform-suite-api" },
+    ]
+    testImplementation [
+      { project ":junit-platform-launcher" },
+      { project ":junit-platform-suite-engine" },
+      { project ":junit-platform-testkit" },
+      { project ":junit-platform-commons", testFixtures true },
+      { project ":junit-jupiter-api", testFixtures true },
+      { project ":junit-platform-launcher", testFixtures true },
+      { project ":junit-platform-reporting", testFixtures true },
+    ]
+    osgiVerification [
+      { project ":junit-platform-launcher" },
+    ]
+  }
+  // JUnit 4 is an automatic module; not all annotations need to be processed.
+  compilerArgs ["-Xlint:-requires-automatic,-processing"]
+  osgi {
+    // Import the JUnit 4 packages with a version.
+    importPackage [
+      "${importAPIGuardian}",
+      "${importJSpecify}",
+      "${importCommonsLogging}",
+      "junit.runner;version=\"[${junit4Min},5)\"",
+      "org.junit;version=\"[${junit4Min},5)\"",
+      "org.junit.experimental.categories;version=\"[${junit4Min},5)\"",
+      "org.junit.internal.builders;version=\"[${junit4Min},5)\"",
+      "org.junit.runner.*;version=\"[${junit4Min},5)\"",
+      "org.junit.runners.model;version=\"[${junit4Min},5)\"",
+    ]
+    providesEngine "junit-vintage"
+    requiresLauncher true
+  }
+  vintageEngine {}
+}

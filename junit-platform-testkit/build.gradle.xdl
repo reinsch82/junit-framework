@@ -1,0 +1,14 @@
+junitLibrary {
+  description "JUnit Platform Test Kit"
+  dependencies {
+    api [
+      { library "assertj" },
+      { library "opentest4j" },
+      { project ":junit-platform-launcher" },
+    ]
+    osgiVerification [
+      { project ":junit-jupiter-engine" },
+      { project ":junit-platform-launcher" },
+    ]
+  }
+}

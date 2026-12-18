@@ -1,0 +1,37 @@
+junitLibrary {
+  description "JUnit Platform Configuration Processor"
+  // Not yet released.
+  backwardCompatibilityChecks false
+  dependencies {
+    api [
+      { project ":junit-platform-configuration-api" },
+    ]
+    shadowed [
+      { library "jakarta-json-api" },
+      { library "jakarta-json-implementation" },
+      { library "owasp-java-html-sanitizer" },
+    ]
+  }
+  shadow {
+    relocations [
+      "jakarta.json": "org.junit.platform.configuration.processor.shadow.jakarta.json",
+      "org.eclipse.parsson": "org.junit.platform.configuration.processor.shadow.org.eclipse.parsson",
+      "org.owasp": "org.junit.platform.configuration.processor.shadow.org.owasp",
+    ]
+    excludes ["META-INF/LICENSE.md", "META-INF/NOTICE.md"]
+    extractedLicenses [
+      { jar "jakarta.json-api", path "META-INF/LICENSE.md", name "LICENSE-jakarta-json.md" },
+      { jar "parsson", path "META-INF/LICENSE.md", name "LICENSE-parsson.md" },
+    ]
+    licenses ["LICENSE-java-html-sanitizer"]
+    readsModules ["jakarta.json", "owasp.java.html.sanitizer"]
+    mergeServiceFiles true
+  }
+  osgi {
+    importPackage [
+      "${importAPIGuardian}",
+      "${importJSpecify}",
+      "javax.annotation;resolution:=optional;version=\"[3.0,4)\"",
+    ]
+  }
+}

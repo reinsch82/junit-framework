@@ -1,0 +1,17 @@
+junitLibrary {
+  description "JUnit Jupiter Engine"
+  testFixtures {}
+  dependencies {
+    api [
+      { project ":junit-platform-engine" },
+      { project ":junit-jupiter-api" },
+    ]
+    osgiVerification [
+      { project ":junit-platform-launcher" },
+    ]
+  }
+  osgi {
+    providesEngine "junit-jupiter"
+    requiresLauncher true
+  }
+}

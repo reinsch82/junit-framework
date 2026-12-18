@@ -1,0 +1,26 @@
+junitLibrary {
+  description "JUnit Jupiter Migration Support"
+  junit4Compatibility {}
+  dependencies {
+    api [
+      { library "junit4" },
+      { project ":junit-jupiter-api" },
+    ]
+    osgiVerification [
+      { project ":junit-jupiter-engine" },
+      { project ":junit-platform-launcher" },
+    ]
+  }
+  // JUnit 4 is an automatic module.
+  compilerArgs ["-Xlint:-requires-automatic,-requires-transitive-automatic"]
+  osgi {
+    // Import the JUnit 4 packages with a version.
+    importPackage [
+      "${importAPIGuardian}",
+      "${importJSpecify}",
+      "${importCommonsLogging}",
+      "org.junit;version=\"[${junit4Min},5)\"",
+      "org.junit.rules;version=\"[${junit4Min},5)\"",
+    ]
+  }
+}

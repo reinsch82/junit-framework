@@ -1,0 +1,16 @@
+junitLibrary {
+  description "JUnit Platform Suite Engine"
+  dependencies {
+    api [
+      { project ":junit-platform-engine" },
+      { project ":junit-platform-suite-api" },
+    ]
+    implementation [
+      { project ":junit-platform-launcher" },
+    ]
+    osgiVerification [
+      { project ":junit-jupiter-engine" },
+      { project ":junit-platform-launcher" },
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+junitLibrary {
+  description "JUnit Platform Suite API"
+  dependencies {
+    api [
+      { project ":junit-platform-commons" },
+    ]
+    osgiVerification [
+      { project ":junit-jupiter-engine" },
+      { project ":junit-platform-launcher" },
+    ]
+  }
+  javadoc {
+    extraModuleReferences [":junit-platform-engine", ":junit-platform-launcher"]
+  }
+}

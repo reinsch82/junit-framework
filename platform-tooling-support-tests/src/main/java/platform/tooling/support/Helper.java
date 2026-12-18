@@ -25,7 +25,7 @@ public class Helper {
 
 	private static final Path ROOT = Path.of("..");
 	private static final Path GRADLE_PROPERTIES = ROOT.resolve("gradle.properties");
-	private static final Path SETTINGS_GRADLE = ROOT.resolve("settings.gradle.kts");
+	private static final Path SETTINGS_GRADLE = ROOT.resolve("settings.gradle.xdl");
 
 	private static final Properties gradleProperties = new Properties();
 

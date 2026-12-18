@@ -1,0 +1,38 @@
+junitLibrary {
+  description "JUnit Platform Console"
+  dependencies {
+    api [
+      { project ":junit-platform-reporting" },
+    ]
+    shadowed [
+      { library "picocli" },
+    ]
+    osgiVerification [
+      { project ":junit-jupiter-engine" },
+      { project ":junit-platform-launcher" },
+      { library "openTestReporting-tooling-spi" },
+    ]
+  }
+  // Qualified exports.
+  compilerArgs ["-Xlint:-module"]
+  nullaway {
+    excludedFieldAnnotations [
+      "picocli.CommandLine.ArgGroup",
+      "picocli.CommandLine.Mixin",
+      "picocli.CommandLine.Spec",
+    ]
+  }
+  shadow {
+    excludes ["META-INF/**/module-info.class"]
+    relocations ["picocli": "org.junit.platform.console.shadow.picocli"]
+    licenses ["LICENSE-picocli"]
+    readsModules ["info.picocli"]
+    mainClass "org.junit.platform.console.ConsoleLauncher"
+  }
+  manifest ["Main-Class": "org.junit.platform.console.ConsoleLauncher"]
+  osgi {
+    // Ignore the warning for a package that is only exported as INTERNAL.
+    instructions ["-fixupmessages.picocli.export: \"Export org.junit.platform.console.options\";is:=ignore"]
+  }
+  codeCoverageExcludes ["org/junit/platform/console/options/ConsoleUtils.class"]
+}
