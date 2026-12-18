@@ -19,10 +19,8 @@ junitLibrary {
       { library "openTestReporting-tooling-spi" },
     ]
   }
-  manifest [
-    "Automatic-Module-Name": "org.junit.platform.console.standalone",
-    "Main-Class": "org.junit.platform.console.ConsoleLauncher",
-  ]
+  automaticModuleName "org.junit.platform.console.standalone"
+  mainClass "org.junit.platform.console.ConsoleLauncher"
   shadow {
     mergeServiceFiles true
   }
@@ -32,8 +30,8 @@ junitLibrary {
       remove ["org.junit.platform.commons.logging;status=INTERNAL"]
       append ["kotlinx.*;resolution:=\"optional\""]
     }
-    // Disable the APIGuardian plugin: the aggregated projects were already processed.
-    instructions ["-export-apiguardian:"]
+    // bnd has processed the aggregated projects before.
+    exportApiGuardian false
   }
   standaloneConsoleLauncher {}
 }

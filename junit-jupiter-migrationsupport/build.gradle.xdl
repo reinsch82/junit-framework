@@ -12,7 +12,7 @@ junitLibrary {
     ]
   }
   // JUnit 4 is an automatic module.
-  compilerArgs ["-Xlint:-requires-automatic,-requires-transitive-automatic"]
+  disabledWarnings [:requires-automatic, :requires-transitive-automatic]
   osgi {
     importPackage {
       remove ["kotlin.*;resolution:=\"optional\""]

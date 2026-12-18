@@ -26,7 +26,7 @@ junitLibrary {
     readsModules ["de.siegmar.fastcsv"]
   }
   jmh {
-    compilerArgs ["-Xlint:-processing"]
+    disabledWarnings [:processing]
     nullawayInitializerAnnotations ["org.openjdk.jmh.annotations.Setup"]
   }
 }

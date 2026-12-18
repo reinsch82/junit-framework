@@ -124,7 +124,7 @@ internal fun Project.configureJmh(data: Jmh) {
 			config = testRules
 		}
 	}
-	val args = data.compilerArgs().orNull
+	val args = data.disabledWarnings().orNull?.let { listOf(lintOption(it)) }
 	val initializers = data.nullawayInitializerAnnotations().orNull
 	if (args != null || initializers != null) {
 		tasks.named<org.gradle.api.tasks.compile.JavaCompile>("compileJmhJava") {

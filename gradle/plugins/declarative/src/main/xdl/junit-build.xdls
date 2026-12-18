@@ -41,8 +41,12 @@ root JunitLibrary with JvmProject & Published {
     /// Classes left out of the jar that code coverage reads, as patterns such as
     /// `"org/example/Foo.class"`.
     codeCoverageExcludes: [String]?
-    /// Attributes of the jar manifest. A shaded jar inherits them.
-    manifest: [String: String]?
+    /// The class that `java -jar` runs, written as `Main-Class` to the manifest. A shaded jar
+    /// with a module descriptor also names it as the main class of the module.
+    mainClass: String?
+    /// The module name of a jar without a module descriptor, written as `Automatic-Module-Name`
+    /// to the manifest.
+    automaticModuleName: String?
   }
 }
 
@@ -116,10 +120,10 @@ trait JvmProject {
   jmh: Jmh?
   /// The dependencies, by configuration.
   dependencies: Dependencies?
-  /// More options for the Java compiler of the main code.
-  compilerArgs: [String]?
-  /// More options for the Java compiler of the tests.
-  testCompilerArgs: [String]?
+  /// Warnings of the Java compiler turned off for the main code.
+  disabledWarnings: [CompilerWarning]?
+  /// Warnings of the Java compiler turned off for the tests.
+  testDisabledWarnings: [CompilerWarning]?
   /// NullAway settings of the main code.
   nullaway: Nullaway?
   /// Eclipse settings.
@@ -218,8 +222,12 @@ record Osgi {
   requiresEngine: String?
   /// Whether the bundle requires the launcher of the same version.
   requiresLauncher: Bool = false
-  /// More bnd instructions, one per entry.
-  instructions: [String]?
+  /// Whether bnd exports each package at the version of its `@API` annotation. Turn it off for a
+  /// jar of libraries that bnd has processed before.
+  exportApiGuardian: Bool = true
+  /// Packages whose export warnings bnd ignores, such as a package that is exported only as
+  /// INTERNAL and refers to private packages.
+  ignoreExportWarnings: [String]?
 }
 
 /// Libraries shaded into the published jar.
@@ -234,11 +242,12 @@ record Shadow {
   extractedLicenses: [ExtractedFile]?
   /// Modules of the shaded libraries that the main code reads.
   readsModules: [String]?
-  /// The main class of the jar, set with the `jar` tool.
-  mainClass: String?
   /// Whether service files of the shaded jars are merged.
   mergeServiceFiles: Bool = false
 }
+
+/// A warning of the Java compiler, as `-Xlint` names it.
+type CompilerWarning = Symbol where it in [:module, :processing, :requires-automatic, :requires-transitive-automatic]
 
 /// A file taken from a shaded jar.
 record ExtractedFile {
@@ -252,8 +261,8 @@ record ExtractedFile {
 
 /// Benchmarks with JMH.
 record Jmh {
-  /// More options for the Java compiler of the benchmarks.
-  compilerArgs: [String]?
+  /// Warnings of the Java compiler turned off for the benchmarks.
+  disabledWarnings: [CompilerWarning]?
   /// Annotations that NullAway treats as initializers in the benchmarks.
   nullawayInitializerAnnotations: [String]?
   /// How JMH handles duplicate classes.

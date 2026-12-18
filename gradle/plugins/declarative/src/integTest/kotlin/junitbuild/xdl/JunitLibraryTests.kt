@@ -222,4 +222,59 @@ class JunitLibraryTests : AbstractDeclarativeTest() {
 			.contains("<name>Eclipse Public License v2.0</name>")
 			.contains("<id>marcphilipp</id>", "<id>mpkorstanje</id>")
 	}
+
+	@Test
+	fun `disabled warnings become one -Xlint option of their compile task`() {
+		mavenized += ":lib"
+		writeBuild(":lib" to """
+			junitLibrary {
+			  description "Lib"
+			  disabledWarnings [:module, :requires-automatic]
+			  testDisabledWarnings [:processing]
+			}
+			""")
+
+		val lib = model(":lib")
+
+		assertThat(lib.compilerArgs("compileJava")).contains("-Xlint:-module,-requires-automatic")
+		assertThat(lib.compilerArgs("compileTestJava")).contains("-Xlint:-processing")
+	}
+
+	@Test
+	fun `the main class and the module name go to the manifest`() {
+		mavenized += ":app"
+		writeBuild(":app" to """
+			junitLibrary {
+			  description "App"
+			  mainClass "org.example.Main"
+			  automaticModuleName "org.example.app"
+			}
+			""")
+
+		val app = model(":app")
+
+		assertThat(app.manifestAttribute("Main-Class")).isEqualTo("org.example.Main")
+		assertThat(app.manifestAttribute("Automatic-Module-Name")).isEqualTo("org.example.app")
+	}
+
+	@Test
+	fun `the osgi block can turn off the API Guardian export and ignore export warnings`() {
+		mavenized += ":aggregate"
+		writeBuild(":aggregate" to """
+			junitLibrary {
+			  description "Aggregate"
+			  osgi {
+			    exportApiGuardian false
+			    ignoreExportWarnings ["org.example.internal"]
+			  }
+			}
+			""")
+
+		val instructions = model(":aggregate").bnd()!!.lines()
+
+		assertThat(instructions).contains(
+			"-export-apiguardian:",
+			"-fixupmessages.export.0: \"Export org.example.internal\";is:=ignore",
+		)
+	}
 }

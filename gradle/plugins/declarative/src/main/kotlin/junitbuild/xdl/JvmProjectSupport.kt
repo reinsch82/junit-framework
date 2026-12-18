@@ -48,11 +48,11 @@ internal fun Project.configureJvmProject(data: JvmProject, vararg plugins: Strin
 
 	data.dependencies().orNull?.let { configureDependencies(it) }
 
-	data.compilerArgs().orNull?.let { args ->
-		tasks.named<JavaCompile>("compileJava") { options.compilerArgs.addAll(args) }
+	data.disabledWarnings().orNull?.let { warnings ->
+		tasks.named<JavaCompile>("compileJava") { options.compilerArgs.add(lintOption(warnings)) }
 	}
-	data.testCompilerArgs().orNull?.let { args ->
-		tasks.named<JavaCompile>("compileTestJava") { options.compilerArgs.addAll(args) }
+	data.testDisabledWarnings().orNull?.let { warnings ->
+		tasks.named<JavaCompile>("compileTestJava") { options.compilerArgs.add(lintOption(warnings)) }
 	}
 	data.nullaway().orNull?.excludedFieldAnnotations()?.orNull?.let { annotations ->
 		tasks.named<JavaCompile>("compileJava") {
@@ -112,8 +112,12 @@ internal fun Project.configureLibrary(data: JunitLibrary) {
 			*paths.map { dependencies.project(mapOf("path" to it)) as GradleProjectDependency }.toTypedArray()
 		)
 	}
-	shadow?.let { configureShadow(it) }
-	data.manifest().orNull?.let { attributes ->
+	shadow?.let { configureShadow(it, data.mainClass().orNull) }
+	val attributes = listOfNotNull(
+		data.automaticModuleName().orNull?.let { "Automatic-Module-Name" to it },
+		data.mainClass().orNull?.let { "Main-Class" to it },
+	).toMap()
+	if (attributes.isNotEmpty()) {
 		tasks.named<Jar>("jar") { manifest.attributes(attributes) }
 	}
 	data.codeCoverageExcludes().orNull?.let { excludes ->
@@ -206,7 +210,10 @@ private fun Project.applyShadowConventions() {
 	}
 }
 
-private fun Project.configureShadow(data: Shadow) {
+/** The `-Xlint` option that turns off [warnings], such as `-Xlint:-module,-processing`. */
+internal fun lintOption(warnings: List<CompilerWarning>) = "-Xlint:" + warnings.joinToString(",") { "-$it" }
+
+private fun Project.configureShadow(data: Shadow, mainClass: String?) {
 	val shadowJar = tasks.named<ShadowJar>("shadowJar")
 	data.excludes().orNull?.let { excludes -> shadowJar.configure { exclude(excludes) } }
 	data.relocations().orNull?.forEach { (from, to) -> shadowJar.configure { relocate(from, to) } }
@@ -234,7 +241,8 @@ private fun Project.configureShadow(data: Shadow) {
 		}
 	}
 	data.readsModules().orNull?.takeIf { it.isNotEmpty() }?.let { modules -> readModules(modules) }
-	data.mainClass().orNull?.let { mainClass ->
+	// The `jar` tool records the main class in the module descriptor.
+	mainClass?.takeIf { file("src/main/java/module-info.java").exists() }?.let { mainClass ->
 		val launcher = the<JavaToolchainService>().launcherFor(the<JavaPluginExtension>().toolchain)
 		shadowJar.configure {
 			doLast(objects.newInstance<UpdateJarAction>().apply {

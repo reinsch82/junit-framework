@@ -36,7 +36,7 @@ junitLibrary {
     ]
   }
   // JUnit 4 is an automatic module; not all annotations need to be processed.
-  compilerArgs ["-Xlint:-requires-automatic,-processing"]
+  disabledWarnings [:requires-automatic, :processing]
   osgi {
     importPackage {
       remove ["kotlin.*;resolution:=\"optional\""]

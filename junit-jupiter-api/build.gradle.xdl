@@ -32,7 +32,7 @@ junitLibrary {
     hideModularity false
   }
   // Qualified exports; not all annotations need to be processed.
-  compilerArgs ["-Xlint:-module,-processing"]
+  disabledWarnings [:module, :processing]
   osgi {
     requiresEngine "junit-jupiter"
   }

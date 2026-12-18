@@ -29,7 +29,7 @@ junitDocumentation {
     ]
   }
   // Qualified exports; not all annotations need to be processed.
-  testCompilerArgs ["-Xlint:-module,-processing"]
+  testDisabledWarnings [:module, :processing]
   javadocClasspath [
     { library "picocli" },
     { library "fastcsv" },

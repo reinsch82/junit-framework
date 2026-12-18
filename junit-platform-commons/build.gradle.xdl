@@ -19,7 +19,7 @@ junitLibrary {
     hideModularity false
   }
   // Qualified exports.
-  compilerArgs ["-Xlint:-module"]
+  disabledWarnings [:module]
   patchModule {}
   osgi {
     importPackage {

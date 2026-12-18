@@ -159,6 +159,9 @@ private fun bndInstructions(osgi: Osgi, version: String, junit4Min: String): Str
 		add("Import-Package: " + imports.joinToString(","))
 		if (provided.isNotEmpty()) add("Provide-Capability: " + provided.joinToString(","))
 		if (required.isNotEmpty()) add("Require-Capability: " + required.joinToString(","))
-		osgi.instructions().orNull?.let { addAll(it) }
+		if (!osgi.exportApiGuardian().get()) add("-export-apiguardian:")
+		osgi.ignoreExportWarnings().orNull?.forEachIndexed { i, pkg ->
+			add("-fixupmessages.export.$i: \"Export $pkg\";is:=ignore")
+		}
 	}.joinToString("\n")
 }

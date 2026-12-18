@@ -138,6 +138,12 @@ abstract class AbstractDeclarativeTest {
 			                lines << "dependency " + configuration.name + " " + text
 			            }
 			        }
+			        project.tasks.withType(JavaCompile).each { compile ->
+			            lines << "compilerArgs " + compile.name + " " + compile.options.compilerArgs.join(" ")
+			        }
+			        project.tasks.withType(Jar).matching { it.name == 'jar' }.each { jar ->
+			            jar.manifest.attributes.each { key, value -> lines << "manifest " + key + "=" + value }
+			        }
 			        ['jar', 'shadowJar'].each { name ->
 			            def task = project.tasks.findByName(name)
 			            def bundle = task?.extensions?.findByName('bundle')
@@ -177,6 +183,14 @@ class ProjectModel(private val lines: List<String>) {
 
 	private fun valuesOf(prefix: String): List<String> =
 		lines.single { it == prefix || it.startsWith("$prefix ") }.removePrefix(prefix).trim().split(",").filter { it.isNotEmpty() }
+
+	/** The options of the Java compile task [task]. */
+	fun compilerArgs(task: String): List<String> =
+		lines.single { it == "compilerArgs $task" || it.startsWith("compilerArgs $task ") }.removePrefix("compilerArgs $task").trim().split(" ").filter { it.isNotEmpty() }
+
+	/** The value of the attribute [name] of the manifest of the jar, or null when it has none. */
+	fun manifestAttribute(name: String): String? =
+		lines.firstOrNull { it.startsWith("manifest $name=") }?.removePrefix("manifest $name=")
 
 	/** The bnd instructions of the task [task], or null when it has none. */
 	fun bnd(task: String = "jar"): String? =

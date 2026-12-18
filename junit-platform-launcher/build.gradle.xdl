@@ -19,7 +19,7 @@ junitLibrary {
     extraModuleReferences [":junit-platform-reporting"]
   }
   // Not all annotations need to be processed.
-  compilerArgs ["-Xlint:-processing"]
+  disabledWarnings [:processing]
   osgi {
     importPackage {
       remove ["kotlin.*;resolution:=\"optional\""]
