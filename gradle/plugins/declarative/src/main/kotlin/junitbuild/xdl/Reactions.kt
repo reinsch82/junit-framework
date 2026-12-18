@@ -147,7 +147,7 @@ class PatchModuleReaction : Reaction<PatchModule, Project> {
 
 class VintageEngineReaction : Reaction<VintageEngine, Project> {
 	override fun on(data: VintageEngine, context: Project, scope: ReactionScope) {
-		context.pluginManager.apply("junitbuild.vintage-engine")
+		context.configureVintageEngine()
 	}
 }
 
@@ -159,13 +159,13 @@ class StandaloneConsoleLauncherReaction : Reaction<StandaloneConsoleLauncher, Pr
 
 class JupiterTestsReaction : Reaction<JupiterTests, Project> {
 	override fun on(data: JupiterTests, context: Project, scope: ReactionScope) {
-		context.pluginManager.apply("junitbuild.jupiter-tests")
+		context.configureJupiterTests()
 	}
 }
 
 class PlatformTestsReaction : Reaction<PlatformTests, Project> {
 	override fun on(data: PlatformTests, context: Project, scope: ReactionScope) {
-		context.pluginManager.apply("junitbuild.platform-tests")
+		context.configurePlatformTests()
 		context.addDependencies("processStarterImplementation", data.processStarter())
 		context.addDependencies("woodstox", data.woodstox())
 	}
