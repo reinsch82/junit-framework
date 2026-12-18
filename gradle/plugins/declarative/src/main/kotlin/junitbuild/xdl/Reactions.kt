@@ -22,7 +22,7 @@ import org.gradle.testing.base.TestingExtension
 
 class JunitBuildReaction : Reaction<JunitBuild, Project> {
 	override fun on(data: JunitBuild, context: Project, scope: ReactionScope) {
-		context.pluginManager.apply("junitbuild.build-root")
+		context.configureBuildRoot()
 		context.description = data.description().get()
 		context.group = data.group().get()
 		data.coverage().orNull?.forEach { path ->
@@ -35,7 +35,7 @@ class JunitBomReaction : Reaction<JunitBom, Project> {
 	override fun on(data: JunitBom, context: Project, scope: ReactionScope) {
 		context.pluginManager.apply("java-platform")
 		context.configurePublishing(data.pom().orNull ?: error("The BOM has no POM metadata. The plugin's defaults set it."))
-		context.pluginManager.apply("junitbuild.bom")
+		context.configureBom()
 		context.description = data.description().get()
 		val pomDescription = data.pomDescription().get()
 		context.the<PublishingExtension>().publications.named<MavenPublication>("maven") {
@@ -153,7 +153,7 @@ class VintageEngineReaction : Reaction<VintageEngine, Project> {
 
 class StandaloneConsoleLauncherReaction : Reaction<StandaloneConsoleLauncher, Project> {
 	override fun on(data: StandaloneConsoleLauncher, context: Project, scope: ReactionScope) {
-		context.pluginManager.apply("junitbuild.standalone-console-launcher")
+		context.configureStandaloneConsoleLauncher()
 	}
 }
 
