@@ -63,7 +63,7 @@ class JunitDocumentationReaction : Reaction<JunitDocumentation, Project> {
 		context.configureKotlin()
 		context.configureTesting()
 		context.configureJvmProject(data)
-		context.pluginManager.apply("junitbuild.documentation")
+		context.configureDocumentation()
 		context.addDependencies("javadocClasspath", data.javadocClasspath())
 		context.addDependencies("apiReport", data.apiReport())
 		context.addDependencies("toolsImplementation", data.tools())
