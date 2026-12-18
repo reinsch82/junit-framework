@@ -1,14 +1,16 @@
 // Build logic of the root project, moved from its build script.
 import junitbuild.extensions.modularProjects
+import junitbuild.xdl.applyBaseConventions
+import junitbuild.xdl.applyCheckstyleNohttp
+import junitbuild.xdl.applyJacocoAggregationConventions
 
 plugins {
 	id("com.diffplug.spotless")
 }
 
-// These read the version catalog, which the accessor generation of precompiled scripts lacks.
-apply(plugin = "junitbuild.base-conventions")
-apply(plugin = "junitbuild.checkstyle-nohttp")
-apply(plugin = "junitbuild.jacoco-aggregation-conventions")
+applyBaseConventions()
+applyCheckstyleNohttp()
+applyJacocoAggregationConventions()
 
 dependencies {
 	modularProjects.forEach {

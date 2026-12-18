@@ -35,7 +35,7 @@ import org.gradle.plugins.signing.SigningExtension
 internal fun Project.configurePublishing(pom: Pom) {
 	pluginManager.apply("maven-publish")
 	pluginManager.apply("signing")
-	pluginManager.apply("junitbuild.base-conventions")
+	applyBaseConventions()
 	pluginManager.apply("junitbuild.build-parameters")
 	pluginManager.apply("junitbuild.license")
 	val buildParameters = the<BuildParametersExtension>()

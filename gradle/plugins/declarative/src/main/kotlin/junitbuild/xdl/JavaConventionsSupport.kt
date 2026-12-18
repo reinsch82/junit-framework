@@ -25,12 +25,12 @@ import org.gradle.kotlin.dsl.withType
  */
 internal fun Project.applyJavaConventions() {
 	pluginManager.apply("java-library")
-	pluginManager.apply("junitbuild.base-conventions")
+	applyBaseConventions()
 	pluginManager.apply("junitbuild.build-parameters")
-	pluginManager.apply("junitbuild.checkstyle-conventions")
-	pluginManager.apply("junitbuild.eclipse-conventions")
-	pluginManager.apply("junitbuild.jacoco-java-conventions")
-	pluginManager.apply("junitbuild.java-errorprone-conventions")
+	applyCheckstyleConventions()
+	applyEclipseConventions()
+	applyJacocoJavaConventions()
+	applyErrorProneConventions()
 	val buildParameters = the<BuildParametersExtension>()
 
 	val buildMetadata = project.buildMetadata
